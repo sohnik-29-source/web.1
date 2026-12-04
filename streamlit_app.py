@@ -1,3 +1,4 @@
+
 import streamlit as st
 import sqlite3
 import json
@@ -19,7 +20,7 @@ st.set_page_config(
 DB_PATH = Path(__file__).parent / "trips.db"
 
 
-# DATABASE CONNECTION
+# DATABASE
 
 def get_db():
     connection = sqlite3.connect(DB_PATH)
@@ -52,8 +53,7 @@ def init_db():
                 itinerary TEXT NOT NULL,
                 estimated_total REAL NOT NULL,
                 created_at TEXT NOT NULL,
-                user_id INTEGER,
-                FOREIGN KEY (user_id) REFERENCES users(id)
+                user_id INTEGER
             )
         """)
 
@@ -72,20 +72,20 @@ def init_db():
         db.commit()
 
 
-# PASSWORD SECURITY
+# PASSWORD HASHING
 
 def hash_password(password, salt=None):
     if salt is None:
         salt = secrets.token_bytes(16)
 
-    password_hash = hashlib.pbkdf2_hmac(
+    hashed = hashlib.pbkdf2_hmac(
         "sha256",
         password.encode("utf-8"),
         salt,
         200000
     )
 
-    return salt.hex(), password_hash.hex()
+    return salt.hex(), hashed.hex()
 
 
 def verify_password(password, salt_hex, stored_hash):
@@ -98,7 +98,7 @@ def verify_password(password, salt_hex, stored_hash):
     )
 
 
-# USER REGISTRATION
+# SIGN UP
 
 def register_user(name, email, password):
     name = name.strip()
@@ -108,7 +108,7 @@ def register_user(name, email, password):
         return False, "Please fill in all fields."
 
     if "@" not in email or "." not in email.split("@")[-1]:
-        return False, "Please enter a valid email address."
+        return False, "Enter a valid email address."
 
     if len(password) < 8:
         return False, "Password must contain at least 8 characters."
@@ -129,20 +129,15 @@ def register_user(name, email, password):
                 datetime.now().isoformat(timespec="seconds")
             ))
 
-            user_id = cursor.lastrowid
             db.commit()
 
-        return True, {
-            "id": user_id,
-            "name": name,
-            "email": email
-        }
+        return True, "Account created successfully!"
 
     except sqlite3.IntegrityError:
-        return False, "An account with this email already exists."
+        return False, "This email is already registered."
 
 
-# USER LOGIN
+# LOGIN
 
 def authenticate_user(email, password):
     email = email.strip().lower()
@@ -170,7 +165,7 @@ def authenticate_user(email, password):
     return None
 
 
-# ITINERARY GENERATOR
+# ITINERARY GENERATION
 
 def make_itinerary(
     destination,
@@ -191,30 +186,30 @@ def make_itinerary(
     if not interest_list:
         interest_list = [
             "Sightseeing",
-            "Local food",
+            "Food",
             "Culture"
         ]
 
     suggestions = [
         (
-            "Arrival & orientation",
-            "Arrive, check in, explore the nearby area and enjoy local dinner."
+            "Arrival & Relaxation",
+            "Arrive at your destination, check in and explore nearby places."
         ),
         (
-            "Discover the highlights",
-            "Visit famous landmarks and explore the central district."
+            "Explore Famous Attractions",
+            "Visit popular landmarks and discover the beauty of the city."
         ),
         (
-            "Local culture & food",
-            "Explore museums, markets and try local specialities."
+            "Food & Local Culture",
+            "Explore local markets, museums and traditional food."
         ),
         (
-            "Nature & hidden gems",
-            "Visit scenic viewpoints, gardens, parks or waterfronts."
+            "Nature & Adventure",
+            "Visit beautiful gardens, parks, beaches or scenic viewpoints."
         ),
         (
-            "Flexible exploration",
-            "Explore another neighbourhood and enjoy a relaxed evening."
+            "Shopping & Exploration",
+            "Explore shopping streets and discover hidden places."
         ),
         (
             "Departure",
@@ -230,7 +225,9 @@ def make_itinerary(
             title, description = suggestions[index]
         else:
             title = f"Explore {destination}"
-            description = f"Explore more attractions in {destination}."
+            description = (
+                f"Discover more attractions and experiences in {destination}."
+            )
 
         itinerary.append({
             "day": index + 1,
@@ -244,7 +241,7 @@ def make_itinerary(
             ].title()
         })
 
-    daily_per_person = max(
+    daily_cost = max(
         45,
         min(
             budget / max(days * travelers, 1),
@@ -253,7 +250,7 @@ def make_itinerary(
     )
 
     estimated_total = round(
-        daily_per_person * days * travelers,
+        daily_cost * days * travelers,
         2
     )
 
@@ -262,94 +259,199 @@ def make_itinerary(
 
 # SESSION STATE
 
-if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
+defaults = {
+    "logged_in": False,
+    "user_id": None,
+    "user_name": "",
+    "user_email": "",
+    "trip_data": None
+}
 
-if "user_id" not in st.session_state:
-    st.session_state.user_id = None
-
-if "user_name" not in st.session_state:
-    st.session_state.user_name = ""
-
-if "user_email" not in st.session_state:
-    st.session_state.user_email = ""
-
-if "trip_data" not in st.session_state:
-    st.session_state.trip_data = None
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
 
 
-# CUSTOM CSS
+# PINK AND LAVENDER THEME
 
 def load_css():
     st.markdown("""
     <style>
 
     @import url(
-    'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap'
+        'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap'
     );
 
-    html, body, [class*="css"] {
+    /* MAIN BACKGROUND */
+
+    .stApp {
+        background: linear-gradient(
+            135deg,
+            #fff5f7 0%,
+            #f8f0ff 50%,
+            #fffaf2 100%
+        );
+        color: #493849;
         font-family: 'DM Sans', sans-serif;
     }
 
-    .stApp {
-        background-color: #f5f6ef;
-        color: #243b2e;
+    .main .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+        max-width: 1200px;
     }
+
+    /* HEADINGS */
 
     h1, h2, h3 {
-        color: #174c38;
+        font-family: 'Playfair Display', serif !important;
+        color: #914f75 !important;
     }
 
-    .brand-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 42px;
-        font-weight: 700;
-        color: #174c38;
-        text-align: center;
-        margin-bottom: 5px;
+    h1 {
+        font-size: 42px !important;
     }
 
-    .brand-subtitle {
-        color: #65766b;
-        text-align: center;
-        font-size: 16px;
-        margin-bottom: 25px;
+    p, label {
+        color: #665365;
     }
 
-    .login-card {
-        background: #ffffff;
-        padding: 25px;
-        border-radius: 18px;
-        border: 1px solid #e4e9df;
+    /* SIDEBAR */
+
+    [data-testid="stSidebar"] {
+        background: linear-gradient(
+            180deg,
+            #f9e5ef,
+            #eee5fa
+        );
+        border-right: 1px solid #eed5e4;
     }
+
+    /* BUTTONS */
 
     div.stButton > button,
     div.stFormSubmitButton > button {
-        background-color: #216b4b;
-        color: white;
+        background: linear-gradient(
+            90deg,
+            #d77da5,
+            #a985c9
+        );
+        color: white !important;
         border: none;
-        border-radius: 10px;
-        min-height: 44px;
+        border-radius: 14px;
+        min-height: 45px;
         font-weight: 600;
+        transition: 0.3s ease;
     }
 
     div.stButton > button:hover,
     div.stFormSubmitButton > button:hover {
-        background-color: #174c38;
-        color: white;
-        border: none;
+        background: linear-gradient(
+            90deg,
+            #bd608d,
+            #9167b7
+        );
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px #d7b4ce;
     }
+
+    /* INPUTS */
+
+    .stTextInput input,
+    .stNumberInput input,
+    .stDateInput input {
+        background-color: #fffafd;
+        border: 1px solid #e8c8da;
+        border-radius: 12px;
+        color: #493849;
+    }
+
+    [data-baseweb="select"] > div {
+        background-color: #fffafd;
+        border-radius: 12px;
+        border-color: #e8c8da;
+    }
+
+    /* METRIC CARDS */
 
     [data-testid="stMetric"] {
-        background: #ffffff;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #efd9e7;
+        border-radius: 16px;
         padding: 15px;
-        border-radius: 12px;
-        border: 1px solid #e4e9df;
+        box-shadow: 0 4px 16px rgba(174, 117, 153, 0.08);
     }
 
-    [data-testid="stSidebar"] {
-        background-color: #edf2e9;
+    /* EXPANDERS */
+
+    [data-testid="stExpander"] {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #efd9e7;
+        border-radius: 16px;
+    }
+
+    /* TABS */
+
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 12px;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        background-color: #f8eaf2;
+        border-radius: 12px 12px 0 0;
+        color: #914f75;
+        padding: 10px 18px;
+    }
+
+    .stTabs [aria-selected="true"] {
+        background-color: #e9c4d9 !important;
+        color: #743c60 !important;
+    }
+
+    /* LOGIN BRAND */
+
+    .brand-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 48px;
+        font-weight: 700;
+        color: #a65381;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+
+    .brand-subtitle {
+        color: #92758f;
+        text-align: center;
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
+
+    /* LOGIN CARD */
+
+    .login-card {
+        background: rgba(255, 255, 255, 0.75);
+        padding: 25px;
+        border-radius: 22px;
+        border: 1px solid #f0d6e6;
+        box-shadow: 0 8px 30px rgba(180, 120, 160, 0.10);
+    }
+
+    /* DIVIDERS */
+
+    hr {
+        border-color: #ead5e3;
+    }
+
+    /* LINKS */
+
+    a {
+        color: #ad5d91 !important;
+    }
+
+    /* ALERTS */
+
+    [data-testid="stAlert"] {
+        border-radius: 14px;
     }
 
     </style>
@@ -371,7 +473,7 @@ def show_auth_page():
 
     st.markdown(
         '<div class="brand-subtitle">'
-        'Discover places. Create memories. Plan smarter.'
+        'Discover places. Create memories. Plan smarter. 💗'
         '</div>',
         unsafe_allow_html=True
     )
@@ -438,7 +540,7 @@ def show_auth_page():
 
         with signup_tab:
 
-            st.subheader("Start Your Journey")
+            st.subheader("Start Your Journey 💕")
 
             st.write(
                 "Create an account to save your travel plans."
@@ -487,15 +589,10 @@ def show_auth_page():
                     )
 
                     if success:
-
-                        st.success(
-                            "Account created! You can now log in."
-                        )
-
+                        st.success(result)
                         st.info(
                             "Open the Login tab to sign in."
                         )
-
                     else:
                         st.error(result)
 
@@ -515,7 +612,7 @@ def show_trip_planner():
 
     st.title("✈️ TripGenius AI")
 
-    st.subheader("Your Smart Travel Planner")
+    st.subheader("Your Smart Travel Planner 💗")
 
     st.write(
         "Plan your next adventure with a personalised demo itinerary."
@@ -543,14 +640,12 @@ def show_trip_planner():
             col1, col2 = st.columns(2)
 
             with col1:
-
                 start_date = st.date_input(
                     "Departure Date",
                     value=date.today()
                 )
 
             with col2:
-
                 end_date = st.date_input(
                     "Return Date",
                     value=date.today() + timedelta(days=5)
@@ -559,7 +654,6 @@ def show_trip_planner():
             col3, col4 = st.columns(2)
 
             with col3:
-
                 travelers = st.number_input(
                     "Number of Travellers",
                     min_value=1,
@@ -568,7 +662,6 @@ def show_trip_planner():
                 )
 
             with col4:
-
                 budget = st.number_input(
                     "Total Budget (USD)",
                     min_value=1.0,
@@ -590,11 +683,9 @@ def show_trip_planner():
         if submitted:
 
             if not destination.strip():
-
                 st.error("Please enter a destination.")
 
             elif end_date < start_date:
-
                 st.error(
                     "Return date must be on or after departure date."
                 )
@@ -621,7 +712,7 @@ def show_trip_planner():
                     "estimated_total": estimated_total
                 }
 
-        # DISPLAY GENERATED TRIP
+        # DISPLAY TRIP
 
         if st.session_state.trip_data:
 
@@ -629,7 +720,7 @@ def show_trip_planner():
 
             st.divider()
 
-            st.header("🌍 Your Travel Itinerary")
+            st.header("🌸 Your Travel Itinerary")
 
             st.subheader(trip["destination"])
 
@@ -675,7 +766,7 @@ def show_trip_planner():
             )
 
             if st.button(
-                "💾 Save This Trip",
+                "💗 Save This Trip",
                 use_container_width=True
             ):
 
@@ -711,10 +802,10 @@ def show_trip_planner():
                     db.commit()
 
                 st.success(
-                    "Your trip has been saved successfully!"
+                    "Your trip has been saved successfully! 💕"
                 )
 
-    # MY SAVED TRIPS
+    # MY TRIPS
 
     with saved_tab:
 
@@ -742,7 +833,7 @@ def show_trip_planner():
             for trip in trips:
 
                 with st.expander(
-                    f"🌍 {trip['destination']} - {trip['start_date']}"
+                    f"🌷 {trip['destination']} - {trip['start_date']}"
                 ):
 
                     st.write(
@@ -805,23 +896,30 @@ def show_trip_planner():
 
                         st.rerun()
 
-    # ABOUT PAGE
+    # ABOUT
 
     with about_tab:
 
-        st.header("About TripGenius AI")
+        st.header("About TripGenius AI 🌸")
 
         st.write("""
-        TripGenius AI is a smart travel planning application.
+        TripGenius AI is a smart travel planning application
+        designed to help travellers organise their journeys.
 
-        Its purpose is to help travellers organise their journeys,
-        create sample itineraries, estimate travel budgets
-        and save their travel plans.
+        Features include:
 
-        **Current version:** Rule-based demo itinerary and
-        illustrative budget estimation.
+        - User registration and login
+        - Personalised demo itineraries
+        - Travel budget estimation
+        - Saving and managing trips
+        - Exploring destinations through OpenStreetMap
 
-        **Technology:** Python, Streamlit and SQLite.
+        **Technology Used:**
+        Python, Streamlit and SQLite.
+
+        **Current Version:**
+        This version uses rule-based itinerary generation.
+        Budget estimates are illustrative and are not live travel prices.
         """)
 
 
@@ -838,7 +936,7 @@ else:
         st.markdown("## ✈️ TripGenius AI")
 
         st.success(
-            f"Welcome, {st.session_state.user_name}!"
+            f"Welcome, {st.session_state.user_name}! 💗"
         )
 
         st.caption(
@@ -846,6 +944,14 @@ else:
         )
 
         st.divider()
+
+        st.markdown(
+            "### Your Travel Space 🌷"
+        )
+
+        st.write(
+            "Plan beautiful journeys and save your memories."
+        )
 
         if st.button(
             "Logout",
