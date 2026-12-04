@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Your {{ destination }} itinerary | TripGenius AI{% endblock %}
+{% block content %}
+<section class="result-header">
+  <span class="eyebrow">YOUR JOURNEY, TAKING SHAPE</span>
+  <h1>{{ destination }}</h1>
+  <p>{{ start_date }} to {{ end_date }} · {{ travelers }} traveller(s)</p>
+  <div class="result-actions"><a class="btn btn-dark" href="{{ map_url }}" target="_blank" rel="noopener">Explore on map ↗</a><a class="quiet-link" href="{{ url_for('home') }}#planner">Edit trip details</a></div>
+</section>
+<div class="notice"><b>Demo itinerary:</b> This is a planning prototype with illustrative suggestions and estimates, not live AI research, verified opening hours, hotel availability or booking prices.</div>
+<section class="result-layout">
+  <div class="itinerary-column">
+    <div class="section-heading-left"><span class="eyebrow">A DAY-BY-DAY STARTING POINT</span><h2>Your itinerary</h2></div>
+    {% for day in itinerary %}
+    <article class="day-card"><div class="day-number">DAY <b>{{ day.day }}</b></div><div class="day-content"><span class="day-date">{{ day.date }} · {{ day.focus }}</span><h3>{{ day.title }}</h3><p>{{ day.description }}</p></div></article>
+    {% endfor %}
+  </div>
+  <aside class="trip-summary">
+    <span class="eyebrow">TRIP OVERVIEW</span><h3>Plan at a glance</h3>
+    <div class="summary-row"><span>Destination</span><b>{{ destination }}</b></div>
+    <div class="summary-row"><span>Travellers</span><b>{{ travelers }}</b></div>
+    <div class="summary-row"><span>Interests</span><b>{{ interests }}</b></div>
+    <div class="summary-row"><span>Budget entered</span><b>${{ "%.2f"|format(budget) }}</b></div>
+    <div class="estimate"><span>Illustrative trip estimate</span><strong>${{ "%.2f"|format(estimated_total) }}</strong><small>USD · planning estimate only</small></div>
+    <form action="{{ url_for('save_trip') }}" method="POST">
+      <input type="hidden" name="destination" value="{{ destination }}">
+      <input type="hidden" name="start_date" value="{{ start_date }}">
+      <input type="hidden" name="end_date" value="{{ end_date }}">
+      <input type="hidden" name="travelers" value="{{ travelers }}">
+      <input type="hidden" name="budget" value="{{ budget }}">
+      <input type="hidden" name="interests" value="{{ interests }}">
+      <input type="hidden" name="itinerary" value='{{ itinerary|tojson }}'>
+      <input type="hidden" name="estimated_total" value="{{ estimated_total }}">
+      <button class="btn btn-green full-btn" type="submit">Save to My Trips ♡</button>
+    </form>
+    <a class="map-link" href="{{ map_url }}" target="_blank" rel="noopener">Open destination map ↗</a>
+  </aside>
+</section>
+{% endblock %}

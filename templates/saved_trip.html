@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ trip["destination"] }} | My Trips{% endblock %}
+{% block content %}
+<section class="result-header"><span class="eyebrow">SAVED JOURNEY</span><h1>{{ trip["destination"] }}</h1><p>{{ trip["start_date"] }} to {{ trip["end_date"] }} · {{ trip["travelers"] }} traveller(s)</p><div class="result-actions"><a class="btn btn-dark" href="{{ map_url }}" target="_blank" rel="noopener">Explore on map ↗</a><a class="quiet-link" href="{{ url_for('my_trips') }}">← Back to My Trips</a></div></section>
+<section class="result-layout"><div class="itinerary-column"><div class="section-heading-left"><span class="eyebrow">YOUR SAVED PLAN</span><h2>Daily itinerary</h2></div>
+{% for day in itinerary %}<article class="day-card"><div class="day-number">DAY <b>{{ day.day }}</b></div><div class="day-content"><span class="day-date">{{ day.date }} · {{ day.focus }}</span><h3>{{ day.title }}</h3><p>{{ day.description }}</p></div></article>{% endfor %}
+</div><aside class="trip-summary"><span class="eyebrow">TRIP OVERVIEW</span><h3>Plan at a glance</h3><div class="summary-row"><span>Interests</span><b>{{ trip["interests"] }}</b></div><div class="summary-row"><span>Budget entered</span><b>${{ "%.2f"|format(trip["budget"]) }}</b></div><div class="estimate"><span>Illustrative estimate</span><strong>${{ "%.2f"|format(trip["estimated_total"]) }}</strong><small>USD · not a booking quote</small></div></aside></section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My Trips | TripGenius AI{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">YOUR PERSONAL TRAVEL SHELF</span><h1>My <i>Trips.</i></h1><p>All the journeys you've saved, in one place.</p></section>
+<section class="saved-trips">
+{% if trips %}
+  {% for trip in trips %}
+  <article class="saved-card">
+    <div class="saved-card-main"><span class="eyebrow">SAVED JOURNEY · {{ trip["created_at"][:10] }}</span><h2>{{ trip["destination"] }}</h2><p>{{ trip["start_date"] }} → {{ trip["end_date"] }} · {{ trip["travelers"] }} traveller(s)</p></div>
+    <div class="saved-card-side"><b>${{ "%.2f"|format(trip["estimated_total"]) }}</b><a class="text-link" href="{{ url_for('trip_detail', trip_id=trip['id']) }}">View itinerary ↗</a><form method="POST" action="{{ url_for('delete_trip', trip_id=trip['id']) }}" onsubmit="return confirm('Delete this saved trip?')"><button class="delete-btn" type="submit">Delete</button></form></div>
+  </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state"><div>✈</div><h2>Your next adventure belongs here.</h2><p>You haven't saved any trips yet. Start planning and save your first itinerary.</p><a class="btn btn-green" href="{{ url_for('home') }}#planner">Plan a trip ↗</a></div>
+{% endif %}
+</section>
+{% endblock %}

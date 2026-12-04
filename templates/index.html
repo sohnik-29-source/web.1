@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}TripGenius AI | Your journey, thoughtfully planned{% endblock %}
+{% block content %}
+<section class="hero" id="home">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="spark">✦</span> YOUR PERSONAL AI TRAVEL COMPANION</div>
+    <h1>The world is wide.<br><i>Your plans should be</i><br>personal.</h1>
+    <p class="hero-text">Thoughtful itineraries, inspiring places and clearer budgets — all brought together for your next great journey.</p>
+    <div class="hero-actions"><a class="btn btn-dark" href="#planner">Create my journey <span>↗</span></a><a class="quiet-link" href="#destinations">Explore inspiration <span>↓</span></a></div>
+    <div class="hero-proof"><span class="proof-icon">✈</span><span>Made for curious travellers</span><span class="proof-dot">·</span><span>Destinations worldwide</span></div>
+  </div>
+  <div class="hero-visual">
+    <img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1400&q=85" alt="Colorful coastal village overlooking the sea">
+    <div class="image-stamp"><span>THE ART OF</span><strong>getting<br>away.</strong><small>DISCOVER MORE · TRAVEL BETTER</small></div>
+    <div class="floating-note"><span class="note-icon">✦</span><div><b>Your next story</b><small>Starts with a destination</small></div></div>
+  </div>
+</section>
+
+<section class="planner-band" id="planner">
+  <div class="planner-heading"><div><span class="eyebrow">LET'S MAKE IT HAPPEN</span><h2>Where to next?</h2></div><p>A few details are all we need<br>to start shaping your trip.</p></div>
+  <form action="{{ url_for('plan') }}" method="POST" class="planner-form" id="tripForm">
+    <label class="field destination-field"><span>DESTINATION</span><div class="input-wrap"><span>⌖</span><input name="destination" placeholder="City, country or region" required maxlength="100"></div></label>
+    <label class="field"><span>DEPARTURE</span><input type="date" name="start_date" min="{{ today }}" required></label>
+    <label class="field"><span>RETURN</span><input type="date" name="end_date" min="{{ today }}" required></label>
+    <label class="field"><span>TRAVELLERS</span><select name="travelers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7 travellers</option><option value="8">8 travellers</option></select></label>
+    <label class="field"><span>TOTAL BUDGET · USD</span><select name="budget"><option value="500">Under $500</option><option value="1000" selected>$500 – $1,000</option><option value="2000">$1,000 – $2,000</option><option value="5000">$2,000 – $5,000</option><option value="10000">$5,000+</option></select></label>
+    <label class="field interests-field"><span>WHAT DO YOU LOVE?</span><input name="interests" placeholder="Food, nature, culture, adventure..." value="culture, local food, sightseeing"></label>
+    <button class="btn btn-green generate-btn" type="submit">Build my itinerary <span>✦</span></button>
+  </form>
+  <p class="form-footnote">✦ Your details are used to create a sample itinerary. No booking or payment is made.</p>
+</section>
+
+<section class="section destinations" id="destinations">
+  <div class="section-top"><div><span class="eyebrow">A LITTLE INSPIRATION</span><h2>Somewhere wonderful<br><i>is waiting.</i></h2></div><p>From slow coastal mornings to<br>cities that never stop surprising.</p></div>
+  <div class="destination-grid">
+    <a class="destination-card tall" href="#planner" data-destination="Amalfi Coast, Italy"><img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1000&q=85" alt="Amalfi Coast"><span class="destination-tag">ITALY · COASTAL</span><div class="destination-caption"><h3>Amalfi Coast</h3><span>↗</span></div></a>
+    <a class="destination-card" href="#planner" data-destination="Kyoto, Japan"><img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85" alt="Kyoto street"><span class="destination-tag">JAPAN · CULTURE</span><div class="destination-caption"><h3>Kyoto</h3><span>↗</span></div></a>
+    <a class="destination-card" href="#planner" data-destination="Swiss Alps, Switzerland"><img src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=900&q=85" alt="Swiss mountains"><span class="destination-tag">SWITZERLAND · NATURE</span><div class="destination-caption"><h3>Swiss Alps</h3><span>↗</span></div></a>
+    <a class="destination-card" href="#planner" data-destination="Marrakech, Morocco"><img src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=900&q=85" alt="Marrakech"><span class="destination-tag">MOROCCO · CITY</span><div class="destination-caption"><h3>Marrakech</h3><span>↗</span></div></a>
+  </div>
+</section>
+
+<section class="section features" id="features">
+  <div class="section-top centered"><div><span class="eyebrow">A BETTER WAY TO GET THERE</span><h2>Less planning stress.<br><i>More travelling joy.</i></h2><p>Everything you need to shape a trip that feels like yours.</p></div></div>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="feature-icon">✧</div><h3>Personalized itineraries</h3><p>A day-by-day starting point shaped around your destination, dates and interests.</p></article>
+    <article class="feature-card"><div class="feature-icon">⌖</div><h3>Destination discovery</h3><p>Get inspired by places, neighborhoods and experiences around the world.</p></article>
+    <article class="feature-card"><div class="feature-icon">◈</div><h3>Budget awareness</h3><p>See a planning estimate to help you think through your travel spending.</p></article>
+    <article class="feature-card"><div class="feature-icon">◎</div><h3>Your trips, together</h3><p>Save your plans in one place and return to them whenever you need.</p></article>
+  </div>
+</section>
+
+<section class="closing-cta"><span class="eyebrow">THE NEXT CHAPTER IS OUT THERE</span><h2>Go where you feel<br><i>most alive.</i></h2><a class="btn btn-light" href="#planner">Start planning <span>↗</span></a></section>
+{% endblock %}
